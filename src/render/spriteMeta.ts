@@ -133,6 +133,8 @@ export const SPRITE_META: Record<string, SpriteMeta> = {
   prop_cafe_chair_l: { h: 50, anchor: [0.52, 0.815] },
   // (seen from behind: its backrest is on our side)
   prop_cafe_chair_r: { h: 44, anchor: [0.46, 0.77] },
+  // (its backrest alone, drawn over somebody sitting on it: tools/make_chair_back.py)
+  prop_cafe_chair_r_back: { h: 44, anchor: [0.46, 0.77] },
   // the customers sitting with a cup (sheet 29): the anchor is on the hips, drawn on the seat
   ...Object.fromEntries(
     ['kid_a', 'kid_b', 'kid_c', 'adult_a', 'adult_b', 'adult_c', 'granny_a', 'granny_b', 'sport_a', 'sport_b', 'tourist_a', 'tourist_b'].flatMap((n) => [

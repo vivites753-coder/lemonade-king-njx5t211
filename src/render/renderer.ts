@@ -9,7 +9,7 @@ import { PointScene, type SceneSource } from '../sim/pointScene';
 import { FOX_LOOK } from '../sim/looks';
 import type { Critter } from '../sim/critters';
 import type { Car, Ped } from '../sim/street';
-import { drawSprite, metaFor, onAssetsChanged, spriteShadow } from './assets';
+import { drawSprite, hasImage, metaFor, onAssetsChanged, spriteShadow } from './assets';
 import { ENV } from './env';
 import { smooth, WeatherFx } from './fx';
 import { buildGround, GROUND_BOUNDS, waterTiles } from './ground';
@@ -40,6 +40,8 @@ const PHONE_SELL_ZOOM = 1.5;
  * goes 30 % further away than that and comes 40 % less close than on phones (the user asked for both). */
 const ZOOM_PHONE = { min: 1, max: 4 };
 const ZOOM_PC = { min: 0.7, max: 4 * 0.6 };
+/** The backrest of the chair seen from behind, drawn over the person sitting on it. */
+const CHAIR_BACK = 'prop_cafe_chair_r_back';
 /** A phone or a tablet (index.html marks them): the scene is drawn with fewer pixels there, see resize. */
 const TOUCH_DEVICE = typeof document !== 'undefined' && !!document.documentElement.dataset.phone;
 
@@ -459,11 +461,13 @@ export class Renderer {
       const [cx, cy] = decorCentre(d);
       if (seen(cx, cy)) items.push({ d: key(cx + cy, cy), k: 0, o: d });
     }
-    // somebody sitting at a table is between the chair and the table (on the left chair: in front of the chair,
-    // behind the table; on the right one: in front of the table, behind the chair's back)
+    // somebody sitting at a table is drawn right after their chair, on its seat: on the left chair behind the table,
+    // on the right one in front of it, with the chair's backrest over them (drawPedInner). Without the picture of
+    // the backrest they stay behind the whole right chair.
+    const overBack = hasImage(CHAIR_BACK);
     for (const p of g.street.peds) {
       if (!seen(p.x, p.y)) continue;
-      const sit = p.state === 'sit' && p.seat ? (p.seat.side < 0 ? 0.01 : -0.01) : 0;
+      const sit = p.state === 'sit' && p.seat ? (p.seat.side < 0 || overBack ? 0.01 : -0.01) : 0;
       items.push({ d: key(p.x + p.y + sit, p.y), k: 1, o: p });
     }
     // the low walls of the store and its door, piece by piece among the people
@@ -604,6 +608,11 @@ export class Renderer {
   private drawPedInner(ctx: Ctx, p: Ped): void {
     if (p.state === 'sit' && p.seat) {
       this.drawSitter(ctx, p, p.seat.side);
+      // the right chair is seen from behind: its backrest is between us and the person on its seat
+      if (p.seat.side > 0 && hasImage(CHAIR_BACK)) {
+        const [cx, cy] = P(p.seat.x, p.seat.y);
+        drawSprite(ctx, CHAIR_BACK, { x: p.seat.x, y: p.seat.y, sx: cx, sy: cy, s: 1 });
+      }
       return;
     }
     const [sx, sy] = P(p.x, p.y);
