@@ -297,6 +297,38 @@ adult_c, granny_a, granny_b, sport_a, sport_b, tourist_a, tourist_b`. Поки �
 стоїть перед столиком спинкою до нас (лист 28: його другий стілець намальовано ззаду). На лівому стільці людина сидить
 обличчям до нас (вигляд спереду), на правому — спиною (вигляд ззаду), обидва без дзеркала.
 
+## Лист 29b. Покупці сидять на стільці спиною до нас (3×4, ISO) — ГОТОВО
+
+Людина на правому стільці (спинкою до нас) виглядала неприродно: окрема картинка людини й окрема картинка стільця не
+сходяться (поза, висота сидіння, спинка між нами й людиною). Тепер кожна клітинка — людина разом зі стільцем, одна
+картинка; гра малює її замість стільця `prop_cafe_chair_r`, поки на ньому хтось сидить. Прикріпіть три картинки:
+спершу `art/sheets/sheet_sitting.jpg` (ті самі люди сидять, нам потрібні вигляди ззаду — праві фігури пар), потім
+`art/sheets/sheet_store_furniture.jpg` (стілець 4, нижній правий), потім референс стилю `art/style-test/sheet_01.jpg`.
+До негативного промпта додайте `table, second chair, front view, face`.
+
+СІТКА 12 / 3×4 / 72% + ISO +
+
+```
+A sprite sheet arranged in a strict 3-column by 4-row grid on a perfectly flat solid magenta background (#FF00FF). Each of the 12 cells holds ONE character SITTING ON ONE CHAIR, centered, with a wide empty magenta margin around it (at least 12% of the cell), no overlap, no grid lines, no labels, no numbers, no text, no watermark.
+
+The chair in every cell is EXACTLY chair 4 of the second attached image (the bottom-right one): the same turquoise wooden café chair with four thin dark grey legs and four dark spindles in the backrest, the same size, the same camera, its backrest on the LOWER-RIGHT side and its seat facing the UPPER-LEFT. The whole chair is visible, all four legs down to the floor.
+
+The 12 characters are EXACTLY the same people as the BACK views (the right figure of each pair) in the first attached image, in the same order, with the same hair, skin, clothes, colours and accessories, the same chibi proportions and the same size relative to the chair as an adult on a real chair. Row 1: a boy with a red backpack, a girl in a pink dress with two pigtails, a boy in a green cap and a green hoodie. Row 2: a man in a grey jacket, a woman with long brown hair in a red coat, a bearded man in a mustard sweater. Row 3: a granny with glasses in a lilac cardigan, a granny with white curly hair in a blue coat and a pink scarf, a sporty man with a red headband in an orange tank top. Row 4: a sporty woman with a dark ponytail in a turquoise top and black leggings, a tourist man in a straw hat and a flowery shirt, a tourist woman in a wide sun hat and a yellow dress.
+
+Each person sits properly ON the seat of the chair, seen from BEHIND: the hips resting on the seat, the back leaning against the backrest, the backrest and its spindles IN FRONT of the person's back (between us and the person, so the lower back is partly hidden by the backrest), the head and shoulders above the backrest. The person faces the UPPER-LEFT, away from us, the back of the head visible, the knees and the lower legs going forward to the upper-left beyond the front edge of the seat, the feet on the floor (the kids' feet dangle). The hands hold a cup of lemonade in front of the body, hidden from view. The backpack, the camera bag and the cane rest beside the chair, not on the backrest.
+
+Use the third attached image as the exact style reference: isometric 3D render, cute stylized soft clay / toy-like look, rounded chunky shapes, bright cheerful saturated colors (lemon yellow #FFD93B, fresh green #8FD16A, turquoise #2BB3A3, sky blue #7CC8F0, warm orange #FF9F43, pink #FF7AA8, brown #8A5A35, cream #FFF8E1), soft studio lighting from the top-left, gentle ambient occlusion, 2:1 dimetric isometric camera (about 30 degrees elevation, rotated 45 degrees), clean readable silhouettes, kid-friendly mobile game art. NO table, NO second chair, NO ground shadows, NO cast shadows, NO glow, NO halo, NO text, letters or numbers. Same camera, same lighting, same chair and consistent scale in all 12 cells.
+```
+
+Імена: `char_<ім'я>_sit_chair_back` для `kid_a, kid_b, kid_c, adult_a, adult_b, adult_c, granny_a, granny_b, sport_a,
+sport_b, tourist_a, tourist_b`.
+
+Як вийшло (встановлено, `art/sheets/sheet_29b_sitting_chair.jpg`): генератор зламав сітку — 19 фігур, деякі люди двічі,
+частина повернута дзеркально. `python tools/cut_sit_chair.py <лист>` знаходить фігури по черзі; у ньому `PICK` каже, яка
+фігура хто: для 11 людей узято вже правильно повернутий дублікат, віддзеркалено лише `adult_a` (інший його немає). Люди
+вийшли великими відносно стільця, тому всі стільці магазину тепер малюються на 72% (`CAFE_CHAIR` у
+`src/data/storeRoom.ts`), разом із висотою сидіння: тоді ті, хто сидить, такого ж розміру, як пішоходи.
+
 ## Лист 30. Прибиральниця магазину (1 пара, ISO) — ГОТОВО
 
 Вона ходить магазином і витирає плями. Швабру й відро гра малює сама (швабра рухається по плямі), тому на картинці

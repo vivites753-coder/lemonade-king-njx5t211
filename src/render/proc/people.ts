@@ -62,6 +62,12 @@ export function pedSitSpriteId(type: string, variant: number, front: boolean): s
   return pedWithSpriteId('sit', type, variant, front);
 }
 
+/** A customer of the store sitting on the chair seen from behind, the chair and the person in one picture (sheet 29b),
+ * when one is drawn for this look. */
+export function pedSitChairSpriteId(type: string, variant: number): string | undefined {
+  return pedWithSpriteId('sit_chair', type, variant, false);
+}
+
 /** A pedestrian picture with something in the hands (`umb`, `cup`), when one is drawn for this look. */
 function pedWithSpriteId(what: string, type: string, variant: number, front: boolean): string | undefined {
   const side = front ? 'front' : 'back';

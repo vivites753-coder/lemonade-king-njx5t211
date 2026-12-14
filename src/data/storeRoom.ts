@@ -25,8 +25,11 @@ export const AISLE_Y = 3.0;
 export const AISLE_IN: Vec = { x: DOOR.x, y: AISLE_Y };
 /** The chairs stand this far on the left and on the right of their table (tiles). */
 export const CHAIR_DX = 0.42;
+/** The chairs of the store are drawn at this share of the size of their pictures: the people sitting on them
+ * (sheet 29b, the person and the chair in one picture) are as big as the walkers then. */
+export const CAFE_CHAIR = 0.72;
 /** The seat of a chair: this high above the floor (world px). People sit on it. */
-export const SEAT_H = 14.5;
+export const SEAT_H = 14.5 * CAFE_CHAIR;
 
 /** A chair of the store: on the left of its table (side −1: its sitter faces the table and us) or on its right, in
  * front of it (side 1: the sitter turns the back to us; the backrest is on our side). */

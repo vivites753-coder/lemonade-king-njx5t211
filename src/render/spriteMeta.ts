@@ -1,3 +1,4 @@
+import { CAFE_CHAIR } from '../data/storeRoom';
 import type { SpriteMeta } from './assets';
 
 /**
@@ -130,11 +131,26 @@ export const SPRITE_META: Record<string, SpriteMeta> = {
   // (src/data/storeRoom.ts) above the floor
   prop_cafe_table: { h: 44.7, anchor: [0.5, 0.885] },
   prop_cafe_table_b: { h: 38.7, anchor: [0.5, 0.87] },
-  prop_cafe_chair_l: { h: 50, anchor: [0.52, 0.815] },
+  prop_cafe_chair_l: { h: 50 * CAFE_CHAIR, anchor: [0.52, 0.815] },
   // (seen from behind: its backrest is on our side)
-  prop_cafe_chair_r: { h: 44, anchor: [0.46, 0.77] },
+  prop_cafe_chair_r: { h: 44 * CAFE_CHAIR, anchor: [0.46, 0.77] },
   // (its backrest alone, drawn over somebody sitting on it: tools/make_chair_back.py)
-  prop_cafe_chair_r_back: { h: 44, anchor: [0.46, 0.77] },
+  prop_cafe_chair_r_back: { h: 44 * CAFE_CHAIR, anchor: [0.46, 0.77] },
+  // somebody sitting on that chair, the chair and the person in one picture (sheet 29b): sized and anchored so that
+  // its chair stands exactly where prop_cafe_chair_r stands (tools/cut_sit_chair.py prints these, for the chair at
+  // its full size)
+  char_kid_a_sit_chair_back: { h: 77.2 * CAFE_CHAIR, anchor: [0.551, 0.844] },
+  char_kid_b_sit_chair_back: { h: 72.4 * CAFE_CHAIR, anchor: [0.532, 0.876] },
+  char_kid_c_sit_chair_back: { h: 76.5 * CAFE_CHAIR, anchor: [0.547, 0.847] },
+  char_adult_a_sit_chair_back: { h: 79.4 * CAFE_CHAIR, anchor: [0.559, 0.848] },
+  char_adult_b_sit_chair_back: { h: 79.1 * CAFE_CHAIR, anchor: [0.533, 0.857] },
+  char_adult_c_sit_chair_back: { h: 81.7 * CAFE_CHAIR, anchor: [0.502, 0.839] },
+  char_granny_a_sit_chair_back: { h: 81.2 * CAFE_CHAIR, anchor: [0.58, 0.837] },
+  char_granny_b_sit_chair_back: { h: 84.1 * CAFE_CHAIR, anchor: [0.465, 0.834] },
+  char_sport_a_sit_chair_back: { h: 83.7 * CAFE_CHAIR, anchor: [0.546, 0.833] },
+  char_sport_b_sit_chair_back: { h: 81.4 * CAFE_CHAIR, anchor: [0.558, 0.821] },
+  char_tourist_a_sit_chair_back: { h: 84.1 * CAFE_CHAIR, anchor: [0.55, 0.829] },
+  char_tourist_b_sit_chair_back: { h: 81.6 * CAFE_CHAIR, anchor: [0.542, 0.838] },
   // the customers sitting with a cup (sheet 29): the anchor is on the hips, drawn on the seat
   ...Object.fromEntries(
     ['kid_a', 'kid_b', 'kid_c', 'adult_a', 'adult_b', 'adult_c', 'granny_a', 'granny_b', 'sport_a', 'sport_b', 'tourist_a', 'tourist_b'].flatMap((n) => [

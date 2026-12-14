@@ -15,7 +15,7 @@ import { smooth, WeatherFx } from './fx';
 import { buildGround, GROUND_BOUNDS, waterTiles } from './ground';
 import { circle, ellipse, groundCircle, P, rrect, text, type Ctx } from './iso';
 import { pedFacing } from './facing';
-import { drawCharacter, drawCup, pedCupSpriteId, pedSitSpriteId, pedSpriteId, pedUmbrellaSpriteId } from './proc/people';
+import { drawCharacter, drawCup, pedCupSpriteId, pedSitChairSpriteId, pedSitSpriteId, pedSpriteId, pedUmbrellaSpriteId } from './proc/people';
 import { drawCarArt } from './proc/props';
 import { drawWalls } from './proc/indoor';
 import { drawStorePiece, drawStoreRoom, STORE_PIECES, type MenuLine, type StorePiece } from './proc/store';
@@ -40,8 +40,14 @@ const PHONE_SELL_ZOOM = 1.5;
  * goes 30 % further away than that and comes 40 % less close than on phones (the user asked for both). */
 const ZOOM_PHONE = { min: 1, max: 4 };
 const ZOOM_PC = { min: 0.7, max: 4 * 0.6 };
-/** The backrest of the chair seen from behind, drawn over the person sitting on it. */
+/** The backrest of the chair seen from behind, drawn over the person sitting on it (when there is no picture of them
+ * on the chair, see sitsOnChairPicture). */
 const CHAIR_BACK = 'prop_cafe_chair_r_back';
+
+/** Somebody sits on the chair seen from behind and is drawn together with it, as one picture. */
+function sitsOnChairPicture(p: Ped): boolean {
+  return p.state === 'sit' && !!p.seat && p.seat.side > 0 && pedSitChairSpriteId(p.type, p.look.variant) !== undefined;
+}
 /** A phone or a tablet (index.html marks them): the scene is drawn with fewer pixels there, see resize. */
 const TOUCH_DEVICE = typeof document !== 'undefined' && !!document.documentElement.dataset.phone;
 
@@ -456,8 +462,13 @@ export class Renderer {
     // the own store its room, its low walls and the outside are layers too (see storeKey)
     const road = LOCATIONS[loc].cars;
     const key = (depth: number, y: number) => (store ? storeKey(depth, y, road) : drawKey(depth, y, road));
+    // a chair seen from behind with somebody on it is drawn with them, as one picture (drawPedInner): its own picture
+    // stays out meanwhile
+    const taken = new Set<string>();
+    for (const p of g.street.peds) if (sitsOnChairPicture(p)) taken.add(`${p.seat!.x},${p.seat!.y}`);
     for (const d of decor) {
       if (d.back || !shown(d)) continue;
+      if (taken.size && d.id === 'prop_cafe_chair_r' && taken.has(`${d.x},${d.y}`)) continue;
       const [cx, cy] = decorCentre(d);
       if (seen(cx, cy)) items.push({ d: key(cx + cy, cy), k: 0, o: d });
     }
@@ -607,6 +618,15 @@ export class Renderer {
 
   private drawPedInner(ctx: Ctx, p: Ped): void {
     if (p.state === 'sit' && p.seat) {
+      // on the chair seen from behind: the chair and the person in one picture, where the chair stands
+      const chairId = p.seat.side > 0 ? pedSitChairSpriteId(p.type, p.look.variant) : undefined;
+      if (chairId) {
+        const [cx, cy] = P(p.seat.x, p.seat.y);
+        drawSprite(ctx, chairId, { x: p.seat.x, y: p.seat.y, sx: cx, sy: cy, s: 1 });
+        const m = metaFor(chairId);
+        if (p.emote) this.bubbles.push({ sx: cx, sy: cy - m.h * m.anchor[1] + 6, emote: p.emote, patience: -1 });
+        return;
+      }
       this.drawSitter(ctx, p, p.seat.side);
       // the right chair is seen from behind: its backrest is between us and the person on its seat
       if (p.seat.side > 0 && hasImage(CHAIR_BACK)) {
