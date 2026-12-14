@@ -13,7 +13,7 @@ import { drawSprite, hasImage, metaFor, onAssetsChanged, spriteShadow } from './
 import { ENV } from './env';
 import { smooth, WeatherFx } from './fx';
 import { buildGround, GROUND_BOUNDS, waterTiles } from './ground';
-import { circle, ellipse, emoji, groundCircle, P, rrect, text, type Ctx } from './iso';
+import { circle, ellipse, groundCircle, P, rrect, text, type Ctx } from './iso';
 import { pedFacing } from './facing';
 import { drawCharacter, drawCup, pedCupSpriteId, pedSitChairSpriteId, pedSitSpriteId, pedSpriteId, pedUmbrellaSpriteId } from './proc/people';
 import { drawCarArt } from './proc/props';
@@ -40,9 +40,6 @@ const PHONE_SELL_ZOOM = 1.5;
  * goes 30 % further away than that and comes 40 % less close than on phones (the user asked for both). */
 const ZOOM_PHONE = { min: 1, max: 4 };
 const ZOOM_PC = { min: 0.7, max: 4 * 0.6 };
-/** Feelings over people's heads drawn as the emoji itself, not as a picture of pictos.ts. */
-const EMOJI_EMOTES = new Set(['💸']);
-
 /** The backrest of the chair seen from behind, drawn over the person sitting on it (when there is no picture of them
  * on the chair, see sitsOnChairPicture). */
 const CHAIR_BACK = 'prop_cafe_chair_r_back';
@@ -757,8 +754,6 @@ export class Renderer {
         ctx.fillStyle = '#ffffff';
         ctx.fill();
         if (hasPicto(b.emote)) picto(ctx, b.emote, b.sx, y - 12, 19);
-        // "too dear" stays the emoji of flying money: its picture read less clearly (the user asked for it back)
-        else if (EMOJI_EMOTES.has(b.emote)) emoji(ctx, b.emote, b.sx, y - 11, 14);
         else text(ctx, b.emote, b.sx, y - 11, 11, '#e8590c', 'center', 900);
       }
     }

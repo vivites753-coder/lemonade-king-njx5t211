@@ -127,6 +127,19 @@ Row 5: 21) a red exclamation mark, 22) a speech bubble with three dots, 23) a si
 
 Імена: `ui_gd_lemon, ui_gd_water, ui_gd_sugar, ui_gd_cups, ui_gd_cookie, ui_gd_ready, ui_gd_ice, ui_gd_pitcher, ui_gd_market, ui_gd_lemon_half, ui_em_love, ui_em_happy, ui_em_meh, ui_em_sour, ui_em_dizzy, ui_em_angry, ui_em_sad, ui_em_money, ui_em_wait, ui_em_gift, ui_em_alert, ui_em_chat, ui_em_sick, ui_em_clock, ui_em_want`
 
+## Лист 10b. «Дорого» без обличчя (1 іконка, FLAT)
+
+Над покупцем, якому дорого, гра зараз малює емодзі 💸: воно зрозуміліше, ніж обличчя з монеткою з листа 10. Ця
+іконка — те саме в стилі гри, без обличчя. Імʼя: `ui_em_money` (замінить стару); наріжу `tools/cut_single.py`.
+
+ОДНА ІКОНКА / FLAT +
+
+```
+A single ICON object centered on a perfectly flat solid magenta background (#FF00FF), with a wide empty magenta margin around it (at least 15% on every side), readable when shrunk to 48 pixels. NO face, NO eyes, NO mouth, NO smiley, NO character: only the object. No background bubble, no frame, no text, letters, numbers or currency signs, no watermark.
+The object: a small stack of two or three green paper banknotes flying away, with a pair of white feathered wings spread on their sides, tilted up to the upper right as if flapping away, with two or three short white motion lines behind them. The banknotes are fresh mint green with a darker green border and a simple round emblem in the middle (no digits, no letters).
+Style: cute toy-like 3D icon, soft rounded chunky shapes, bright saturated colors, soft studio lighting from the top-left, gentle ambient occlusion, a clean readable silhouette, the same style as the other icons of the game. NO ground shadow, NO cast shadow, NO glow, NO halo.
+```
+
 ## Лист 16. Мережа точок і опт (4×3, FLAT) — ГОТОВО
 
 Іконки для «Моїх точок», картки точки, перемикача точок і оптового складу на ринку (зараз там емодзі 📦 🏪 👀 🛠️ 💹 👥).
