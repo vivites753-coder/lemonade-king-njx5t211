@@ -18,7 +18,6 @@ const PICTO: Record<string, string> = {
   '🥴': 'ui_em_dizzy',
   '💫': 'ui_em_dizzy',
   '🎁': 'ui_em_gift',
-  '💸': 'ui_em_money',
   '⏳': 'ui_em_wait',
   '❗': 'ui_em_alert',
   '💥': 'ui_em_alert',
