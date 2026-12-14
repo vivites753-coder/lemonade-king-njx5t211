@@ -20,6 +20,9 @@ const SY = CONFIG.STAND.y;
 const TABLE_H = 22;
 /** The top of the store's counter in its picture (the things on it stand this high; the drawn counter is TABLE_H). */
 const STORE_TOP = 24;
+/** On the store's counter the juicer, the coin jar and the cookies move from their places on the table of a stand (they stood past
+ * the right end of the counter, in the air): screen px. */
+export const STORE_MOVE = { juicer: [-36, 1.5] as [number, number], jar: [-16, 1.5] as [number, number], cookies: [-6, 0] as [number, number] };
 /**
  * The banner (an upgrade) with its picture: a tall flag on a pole on the left of the table, its cloth facing the street
  * (tiles from the stand; further left beside the blue table of a wide stand). Without the picture the banner hangs
@@ -528,6 +531,18 @@ function menuPastries(ctx: Ctx, have: number): void {
 }
 
 /** Draws something moved by (dx, dy) tiles: equipment makes room for a wide stand. */
+/** Draws moved by (dx, dy) screen px when `on`. */
+function moved(ctx: Ctx, on: boolean, [dx, dy]: [number, number], draw: () => void): void {
+  if (!on || (dx === 0 && dy === 0)) {
+    draw();
+    return;
+  }
+  ctx.save();
+  ctx.translate(dx, dy);
+  draw();
+  ctx.restore();
+}
+
 function shifted(ctx: Ctx, on: boolean, dx: number, dy: number, draw: () => void): void {
   if (!on) {
     draw();
@@ -838,15 +853,19 @@ function drawStandHere(ctx: Ctx, g: SceneSource, playing: boolean): void {
     if (up.dispenser) drawSprite(ctx, 'stand_dispenser', call({ level: Math.min(1, level) }));
     else if (hasImage('item_pitcher_full')) pitcherPicture(ctx, sx, sy, Math.min(1, level));
     else drawSprite(ctx, 'item_pitcher', call({ level: Math.min(1, level) }));
-    if (up.juicer_lever) drawSprite(ctx, 'stand_juicer_lever', call());
-    else if (up.juicer_hand) drawSprite(ctx, 'stand_juicer_hand', call());
+    moved(ctx, store, STORE_MOVE.juicer, () => {
+      if (up.juicer_lever) drawSprite(ctx, 'stand_juicer_lever', call());
+      else if (up.juicer_hand) drawSprite(ctx, 'stand_juicer_hand', call());
+    });
     // the card terminal of the store (an upgrade), at the front of the counter
     if (store && g.active().store_terminal) drawSprite(ctx, 'stand_store_terminal', call());
-    if (up.cash_lock) drawSprite(ctx, 'stand_cashbox', call());
-    else if (hasImage('item_coin_jar')) drawSprite(ctx, 'item_coin_jar', call());
-    else coinJar(ctx, playing ? g.D.sales : 0);
+    moved(ctx, store, STORE_MOVE.jar, () => {
+      if (up.cash_lock) drawSprite(ctx, 'stand_cashbox', call());
+      else if (hasImage('item_coin_jar')) drawSprite(ctx, 'item_coin_jar', call());
+      else coinJar(ctx, playing ? g.D.sales : 0);
+    });
     drawSprite(ctx, up.branded_cups ? 'item_cups_branded' : 'item_cups_pack', call());
-    if ((S.stock.cookies ?? 0) > 0) drawSprite(ctx, 'item_cookies', call({ level: S.stock.cookies }));
+    if ((S.stock.cookies ?? 0) > 0) moved(ctx, store, STORE_MOVE.cookies, () => drawSprite(ctx, 'item_cookies', call({ level: S.stock.cookies })));
     if (playing && g.D.flyers) drawSprite(ctx, 'stand_flyers', call());
     // the second place of the store's counter has its own pitcher and cups; the menu of the store is on its left end
     if (store) {
