@@ -20,11 +20,11 @@ const SY = CONFIG.STAND.y;
 const TABLE_H = 22;
 /** The top of the store's counter in its picture (the things on it stand this high; the drawn counter is TABLE_H). */
 const STORE_TOP = 24;
-/** The juicer and the cash box are not shown on the table (too many things on it): the cookies stand where the juicer
- * stood. Screen px from their own place: COOKIES_MOVE on a stand's table, STORE_MOVE on the store's counter, where the
- * coin jar moves too (it stood past the right end of the counter, in the air). */
+/** The juicer, the cash box, the coin jar, the card terminal, the toolkit and the cooler bag are not shown (too many
+ * things at the stand): the cookies stand where the juicer stood. Screen px from their own place, on a stand's table
+ * and on the store's counter. */
 const COOKIES_MOVE: [number, number] = [-4, -9];
-const STORE_MOVE = { jar: [-16, 1.5] as [number, number], cookies: [-40, -7.5] as [number, number] };
+const STORE_COOKIES_MOVE: [number, number] = [-40, -7.5];
 /**
  * The banner (an upgrade) with its picture: a tall flag on a pole on the left of the table, its cloth facing the street
  * (tiles from the stand; further left beside the blue table of a wide stand). Without the picture the banner hangs
@@ -161,13 +161,6 @@ function lemonPile(ctx: Ctx, n: number): void {
     ellipse(ctx, x + spots[i][0], y + spots[i][1] - 3, 5, 4, '#ffd43b', '#e8b500', 0.8);
     circle(ctx, x + spots[i][0] - 1.5, y + spots[i][1] - 4.5, 1.2, 'rgba(255,255,255,0.7)');
   }
-}
-
-function coinJar(ctx: Ctx, coins: number): void {
-  const [x, y] = P(SX + 0.6, SY - 0.1, TABLE_H);
-  rrect(ctx, x - 5, y - 13, 10, 13, 3, 'rgba(208,235,255,0.5)', '#74c0fc', 1);
-  const lvl = Math.min(11, coins / 12);
-  if (lvl > 0.5) rrect(ctx, x - 4, y - lvl - 1, 8, lvl, 2, '#fcc419');
 }
 
 function juicer(ctx: Ctx, lever: boolean): void {
@@ -683,7 +676,6 @@ function drawTableShadows(ctx: Ctx, g: SceneSource, sx: number, sy: number, wide
   if (!store && up.scooter) spriteShadow(ctx, 'stand_scooter', sx, sy);
   else if (!store && up.bike) spriteShadow(ctx, 'stand_bike', sx, sy);
   if (up.speaker) spriteShadow(ctx, 'stand_speaker', sx, sy);
-  if (up.cooler) spriteShadow(ctx, 'stand_cooler', sx, sy);
 }
 
 /** Draws one side part of the stand (see standSideParts). */
@@ -755,16 +747,12 @@ function drawStandHere(ctx: Ctx, g: SceneSource, playing: boolean): void {
   const store = !!LOCATIONS[S.location].store;
   // under a roof the umbrella and the tent stay folded; the truck and the store have their own awnings
   const outdoor = !LOCATIONS[S.location].indoor && !isTruck && !store;
-  // the fastest vehicle is parked at the stand (not in the store); boxes and vehicles make room for a wide stand
+  // the fastest vehicle is parked at the stand (not in the store)
   // the fastest vehicle is parked on the right of the table (on the left it would hang over the house)
   if (!LOCATIONS[S.location].store) {
     if (up.scooter) drawSprite(ctx, 'stand_scooter', call());
     else if (up.bike) drawSprite(ctx, 'stand_bike', call());
   }
-  shifted(ctx, wide, -0.35, -1.0, () => {
-    if (up.toolkit) drawSprite(ctx, 'stand_toolkit', call());
-    if (up.cooler) drawSprite(ctx, 'stand_cooler', call());
-  });
 
   const making = playing && !!g.making;
   const helpers = playing ? g.D.helpers : 0;
@@ -855,14 +843,8 @@ function drawStandHere(ctx: Ctx, g: SceneSource, playing: boolean): void {
     if (up.dispenser) drawSprite(ctx, 'stand_dispenser', call({ level: Math.min(1, level) }));
     else if (hasImage('item_pitcher_full')) pitcherPicture(ctx, sx, sy, Math.min(1, level));
     else drawSprite(ctx, 'item_pitcher', call({ level: Math.min(1, level) }));
-    // the card terminal of the store (an upgrade), at the front of the counter
-    if (store && g.active().store_terminal) drawSprite(ctx, 'stand_store_terminal', call());
-    moved(ctx, store, STORE_MOVE.jar, () => {
-      if (hasImage('item_coin_jar')) drawSprite(ctx, 'item_coin_jar', call());
-      else coinJar(ctx, playing ? g.D.sales : 0);
-    });
     drawSprite(ctx, up.branded_cups ? 'item_cups_branded' : 'item_cups_pack', call());
-    if ((S.stock.cookies ?? 0) > 0) moved(ctx, true, store ? STORE_MOVE.cookies : COOKIES_MOVE, () => drawSprite(ctx, 'item_cookies', call({ level: S.stock.cookies })));
+    if ((S.stock.cookies ?? 0) > 0) moved(ctx, true, store ? STORE_COOKIES_MOVE : COOKIES_MOVE, () => drawSprite(ctx, 'item_cookies', call({ level: S.stock.cookies })));
     if (playing && g.D.flyers) drawSprite(ctx, 'stand_flyers', call());
     // the second place of the store's counter has its own pitcher and cups; the menu of the store is on its left end
     if (store) {
