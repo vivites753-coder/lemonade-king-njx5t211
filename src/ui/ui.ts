@@ -41,6 +41,16 @@ const PANELS: Partial<Record<Phase, Panel>> = {
 
 /** The player name that starts the test game: day 2, reputation 5, 5000 coins, no tips. */
 const TEST_PROFILE_NAME = 'vivites753';
+/** The top of an element on the screen without its own transform: a pressed button is drawn a few px lower for a
+ * moment, and keeping that spot made a list creep by those px at every press. */
+function steadyTop(el: HTMLElement): number {
+  const top = el.getBoundingClientRect().top;
+  const tr = getComputedStyle(el).transform;
+  if (!tr || tr === 'none') return top;
+  const m = new DOMMatrixReadOnly(tr);
+  return top - m.m42 - ((1 - m.m22) * el.offsetHeight) / 2;
+}
+
 /** A finger's tap on the field waits this long for a second finger (then it is a zoom, not a tap). */
 const TAP_WAIT_MS = 90;
 
@@ -99,13 +109,13 @@ export class UI implements UIApi {
       // (a bought upgrade adds a line to the equipment card at the top of the shop)
       const anchor = el.closest<HTMLElement>('[data-anchor]') ?? el;
       const key = anchor.dataset.anchor ? `[data-anchor="${anchor.dataset.anchor}"]` : `[data-act="${el.dataset.act}"]`;
-      const before = anchor.getBoundingClientRect().top;
+      const before = steadyTop(anchor);
       const [act, arg = ''] = el.dataset.act!.split(':');
       this.current.act(g, this, act, arg);
       this.refresh();
       const now = this.panelEl.querySelector<HTMLElement>(key);
       const body = this.panelEl.querySelector<HTMLElement>('.panel-body');
-      if (now && body && body.contains(now)) body.scrollTop += now.getBoundingClientRect().top - before;
+      if (now && body && body.contains(now)) body.scrollTop += steadyTop(now) - before;
     });
 
     g.bus.on('phase', ({ phase }) => this.onPhase(phase));

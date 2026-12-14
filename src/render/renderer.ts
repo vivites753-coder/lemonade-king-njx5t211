@@ -774,7 +774,9 @@ export class Renderer {
       ctx.strokeStyle = '#fab005';
       ctx.lineWidth = 3.5;
       ctx.stroke();
-      drawCup(ctx, sx, sy + 1, 1.6);
+      // the glass of lemonade of the game's icons (the one of the Pour button); a drawn cup until it has loaded
+      if (hasImage('ui_gd_ready')) picto(ctx, 'ui_gd_ready', sx, sy, 21);
+      else drawCup(ctx, sx, sy + 1, 1.6);
     }
     if (g.making) {
       const k = Math.min(1, g.making.t / g.making.dur);
